@@ -79,7 +79,7 @@ function explore(v){
 $('immersive').onclick=()=>explore(true);$('exit').onclick=()=>explore(false)
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&panOpen)explore(false)
- if($('drawer').open||panOpen||scrollY>innerHeight*.4||e.target.matches('select,input'))return
+ if(document.querySelector('dialog[open]')||panOpen||scrollY>innerHeight*.4||e.target.matches('select,input'))return
  if(e.key==='ArrowRight')$('next').click()
  if(e.key==='ArrowLeft')$('prev').click()
 })
@@ -191,3 +191,53 @@ $('clearFinish').onclick=()=>{chosen=false;calculate()}
 $('story').querySelector('article:nth-child(3) .primary').addEventListener('click',()=>{chosen=true;calculate()})
 function quick(){ $('quick').classList.toggle('visible',scrollY>innerHeight*.72 && scrollY+innerHeight<document.body.scrollHeight-175) }
 window.addEventListener('scroll',quick,{passive:true});quick()
+
+// Measure the longest answer outside the flow so the CTA and next section stay put.
+for(const group of document.querySelectorAll('.answers')){
+ const items=[...group.children]
+ const photos=group.closest('#services')?[...document.querySelectorAll('.service-photo img')]:[]
+ let active=items.findIndex(d=>d.open), runs=[]
+ function settle(){
+  runs.forEach(a=>a.cancel());runs=[]
+  items.forEach((d,i)=>{d.open=i===active;d.style.overflow=''})
+ }
+ function size(){
+  settle()
+  const copy=group.cloneNode(true)
+  copy.classList.add('measuring');copy.inert=true;copy.style.minHeight='0'
+  group.append(copy)
+  const rows=[...copy.children]
+  for(const row of rows)row.open=false
+  const closed=rows.map(d=>d.getBoundingClientRect().height)
+  for(const row of rows)row.open=true
+  const extra=Math.max(...rows.map((d,i)=>d.getBoundingClientRect().height-closed[i]))
+  copy.remove()
+  group.style.minHeight=Math.ceil(closed.reduce((a,b)=>a+b,0)+extra)+'px'
+ }
+ function select(i){
+  const before=items.map(d=>d.getBoundingClientRect().height)
+  active=active===i?-1:i
+  settle()
+  if(active>=0)photos.forEach((img,n)=>{
+   img.classList.toggle('current',n===active)
+   img.setAttribute('aria-hidden',String(n!==active))
+  })
+  if(reduced||!group.animate)return
+  const after=items.map(d=>d.getBoundingClientRect().height)
+  items.forEach((d,n)=>{
+   if(Math.abs(before[n]-after[n])<.5)return
+   d.style.overflow='hidden'
+   const anim=d.animate([{height:before[n]+'px'},{height:after[n]+'px'}],{duration:260,easing:'cubic-bezier(.22,.72,.24,1)'})
+   runs.push(anim)
+   anim.onfinish=()=>{if(runs.includes(anim)){d.open=n===active;d.style.overflow=''}}
+  })
+ }
+ items.forEach((d,i)=>d.querySelector('summary').addEventListener('click',e=>{e.preventDefault();select(i)}))
+ let width=-1
+ new ResizeObserver(([entry])=>{
+  if(width!==entry.contentRect.width){width=entry.contentRect.width;size()}
+ }).observe(group)
+ new MutationObserver(size).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ document.fonts.addEventListener('loadingdone',size)
+ size()
+}

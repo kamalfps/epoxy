@@ -1,4 +1,5 @@
 Photo references (Unsplash License)
 marble.jpg https://unsplash.com/photos/PUMw1z67VmQ
-emerald.jpg https://unsplash.com/photos/jGvYWhAW-Qg
 graphite.jpg https://unsplash.com/photos/8hbcgzqfezQ
+hex.jpg https://unsplash.com/photos/rYe0pSNm34o
+clay.jpg https://unsplash.com/photos/LM0vDzo-96M

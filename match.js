@@ -188,7 +188,25 @@ for(const btn of document.querySelectorAll('.prints button')){
  btn.onclick=()=>{
   $('fullPhoto').src=btn.querySelector('img').src
   $('fullPhoto').alt=$('caption').textContent=btn.querySelector('span').textContent
-  $('light').showModal()
+  $('light').showModal();setMagnification(false)
  }
 }
 $('exitLight').onclick=$('tryColours').onclick=()=>$('light').close()
+
+function setMagnification(on,event){
+ const view=$('photoView'),photo=$('fullPhoto'),control=$('inspectPhoto')
+ const r=photo.getBoundingClientRect()
+ const px=event&&r.width?(event.clientX-r.left)/r.width:.5
+ const py=event&&r.height?(event.clientY-r.top)/r.height:.5
+ view.classList.toggle('magnified',on)
+ control.textContent=tr(on?'Zoom out':'Zoom in')
+ control.setAttribute('aria-pressed',on)
+ view.scrollLeft=on?px*view.scrollWidth-view.clientWidth/2:0
+ view.scrollTop=on?py*view.scrollHeight-view.clientHeight/2:0
+}
+$('inspectPhoto').onclick=()=>setMagnification(!$('photoView').classList.contains('magnified'))
+$('fullPhoto').onclick=e=>setMagnification(!$('photoView').classList.contains('magnified'),e)
+$('photoView').onkeydown=e=>{if(e.key.startsWith('Arrow'))e.stopPropagation()}
+new IntersectionObserver(([entry])=>{
+ $('quick').classList.toggle('overGallery',entry.isIntersecting)
+}).observe($('gallery'))

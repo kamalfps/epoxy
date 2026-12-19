@@ -112,3 +112,71 @@ html:not([lang=en]) #matches small{font-size:13px}
  .prints i{width:32px;height:32px;right:8px;top:8px;font-size:17px}
 }
 #crop,#direct,#upload{-webkit-tap-highlight-color:transparent}#gallery{scroll-margin-top:0}#direct span:last-of-type,.prints i{font-family:Arial,sans-serif}
+
+/* Keep media geometry independent of dynamic copy and controls. */
+#editorial .works{align-items:start;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+#editorial .service-photo{position:relative;width:100%;height:auto;min-height:0;aspect-ratio:3/2;background:#d7c8b5}
+.service-photo img{position:absolute;inset:0;opacity:0;transition:opacity .42s ease;object-position:center}
+.service-photo img.current{opacity:1}
+.service-photo img:first-child{object-position:70% center}
+#editorial .brandShow img{height:auto;aspect-ratio:1300/867}
+#editorial .answers{position:relative;overflow-anchor:none}
+#editorial .answers details{display:flow-root}
+#editorial .answers summary{min-height:44px;align-items:center}
+#editorial .answers summary:after{flex:none}
+#editorial .answers summary:focus-visible{outline-offset:-2px}
+#editorial .answers.measuring{position:absolute;top:0;left:0;width:100%;visibility:hidden;pointer-events:none}
+#matches .bench{align-items:start}
+#matches .preview,.picker,.labhead>div,.split>div{min-width:0}
+#matches .preferred button{overflow-wrap:anywhere}
+#draft,#selection{overflow-wrap:anywhere}
+#light{width:min(95vw,1050px)}
+#fullPhoto{width:100%;height:72svh;background:#091c1f}
+@media(min-width:941px){
+ #matches .bench{grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr)}
+ #matches .panes{aspect-ratio:800/430}
+ #matches .panes>div{min-height:0}
+ #matches .panes canvas{position:absolute;inset:0}
+ #editorial .answers details{padding:9px 0}
+ #editorial .answers p{margin:4px 0 11px}
+}
+@media(max-width:940px) and (min-width:701px){
+ #editorial .works{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #editorial .service-photo{aspect-ratio:1/1}
+}
+@media(max-width:700px){
+ #editorial .works{grid-template-columns:minmax(0,1fr)}
+ #editorial .answers summary{min-height:56px}
+ #fullPhoto{height:60svh}
+}
+@media(prefers-reduced-motion:reduce){.service-photo img{transition:none}}
+
+/* Keep photographic detail visible all the way to the edges. */
+#gallery{background:#edece6}
+#gallery .prints{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,40px);margin:24px 0}
+#gallery .prints button{display:flex;flex-direction:column;align-items:stretch;justify-content:start;height:auto;border-radius:0;color:#163b40;grid-column:auto}
+#gallery .prints img{width:100%;height:auto;aspect-ratio:1.15;object-fit:cover;transform:none;border-radius:5px}
+#gallery .prints span{position:static;padding:14px 0 4px;background:none;font-size:clamp(17px,1.45vw,28px);line-height:1.24}
+#gallery small{color:#4c6262;font-size:14px;line-height:1.55;font-weight:500}
+#gallery>small{font-size:12px}
+#gallery .prints i{color:#fff;background:#0c2729cc}
+.prints i svg{width:20px;height:20px;stroke-width:1.6}
+#gallery .prints button:hover i{background:#16474c}
+#exitLight{z-index:2}
+#photoView{overflow:auto;overscroll-behavior:contain;width:100%;height:min(65svh,70vw);background:#091c1f;display:grid;place-items:center;grid-template-columns:100%;grid-template-rows:100%}
+#photoView #fullPhoto{width:auto;height:auto;max-width:100%;max-height:100%;cursor:zoom-in}
+#photoView.magnified{display:block}
+#photoView.magnified #fullPhoto{width:max(240%,130svh);max-height:none;max-width:none;cursor:zoom-out}
+#inspectPhoto{border:1px solid #ffffff70;border-radius:30px;min-height:44px;padding:0 15px;color:white}
+#light div{padding:12px 16px;gap:8px}
+@media(max-width:720px){
+ #gallery .prints{grid-template-columns:1fr;gap:26px}
+ #gallery .prints img{aspect-ratio:1.52}
+ #gallery .prints span{padding-top:11px;font-size:20px}
+ #caption{width:100%}
+ #photoView{height:71vw}
+ #gallery .prints i{width:38px;height:38px}
+}
+@media(orientation:landscape) and (max-height:520px){#photoView{height:65svh}#caption{width:auto}}
+.prints i svg{fill:none;stroke:currentColor}
+@media(max-width:940px){#quick.overGallery{visibility:hidden;opacity:0;pointer-events:none;transition:none}}
